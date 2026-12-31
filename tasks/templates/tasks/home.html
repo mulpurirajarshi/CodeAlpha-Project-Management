@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project Management Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            margin: 0;
+        }
+
+        .user-bar {
+            background: white;
+            padding: 15px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+        }
+
+        .user-bar a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .project-card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #2563eb;
+        }
+
+        .project-card h3 {
+            color: #1d4ed8;
+            margin-top: 0;
+            font-size: 21px;
+        }
+
+        .project-description {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .project-meta {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .task-section {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 9px;
+            margin-top: 18px;
+        }
+
+        .task-section h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .task {
+            background: white;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .task strong {
+            font-size: 16px;
+        }
+
+        .task-info {
+            color: #64748b;
+            font-size: 13px;
+            margin: 9px 0;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .edit-btn {
+            background: #0f766e;
+        }
+
+        .edit-btn:hover {
+            background: #115e59;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .user-bar {
+                padding: 15px 20px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .actions .btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+        .status-badge,
+.priority-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.in-progress {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.low {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Project Management Dashboard</h1>
+        <p>Organize projects, manage tasks and track your progress.</p>
+    </div>
+
+    <div class="user-bar">
+        {% if user.is_authenticated %}
+            <span>Welcome, <strong>{{ user.username }}</strong>!</span>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <span>Welcome! Please log in to manage your projects.</span>
+            <span>
+                <a href="{% url 'login' %}">Login</a> |
+                <a href="{% url 'register' %}">Register</a>
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="container">
+
+        <div class="section-heading">
+            <h2>My Projects</h2>
+
+            <div class="actions">
+                <a class="btn" href="{% url 'create_project' %}">
+                    + Create Project
+                </a>
+
+                <a class="btn" href="{% url 'create_task' %}">
+                    + Create Task
+                </a>
+            </div>
+        </div>
+
+        {% for project in projects %}
+
+            <div class="project-card">
+
+                <h3>{{ project.name }}</h3>
+
+                <p class="project-description">
+                    {{ project.description }}
+                </p>
+
+                <p class="project-meta">
+                    Created by: {{ project.created_by.username }}
+                </p>
+
+                <div class="task-section">
+
+                    <h4>Project Tasks</h4>
+
+                    {% for task in project.tasks.all %}
+
+                        <div class="task">
+
+                            <strong>{{ task.title }}</strong>
+
+                            <p class="task-info">
+    Status:
+    <span class="status-badge
+        {% if task.status == 'Pending' %}pending
+        {% elif task.status == 'In Progress' %}in-progress
+        {% elif task.status == 'Completed' %}completed
+        {% endif %}">
+        {{ task.status }}
+    </span>
+
+    &nbsp;
+
+    Priority:
+    <span class="priority-badge {{ task.priority|lower }}">
+        {{ task.priority }}
+    </span>
+
+    {% if task.due_date %}
+        &nbsp; Due: {{ task.due_date }}
+    {% endif %}
+</p>
+
+                            <div class="task-actions">
+
+                                <a class="btn edit-btn"
+                                   href="{% url 'edit_task' task.id %}">
+                                    Edit
+                                </a>
+
+                                <a class="btn delete-btn"
+                                   href="{% url 'delete_task' task.id %}">
+                                    Delete
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>No tasks added yet.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>No Projects Yet</h3>
+                <p>Create your first project to get started.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

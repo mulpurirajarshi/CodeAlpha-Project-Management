@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Task</title>
+</head>
+<body>
+
+    <h1>Create New Task</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Select Project:</label><br>
+        <select name="project" required>
+            {% for project in projects %}
+                <option value="{{ project.id }}">
+                    {{ project.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Task Title:</label><br>
+        <input type="text" name="title" required>
+        <br><br>
+
+        <label>Description:</label><br>
+        <textarea name="description"></textarea>
+        <br><br>
+
+        <label>Priority:</label><br>
+        <select name="priority">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+        </select>
+        <br><br>
+
+        <label>Due Date:</label><br>
+        <input type="date" name="due_date">
+        <br><br>
+
+        <button type="submit">Create Task</button>
+
+    </form>
+
+    <br>
+    <a href="{% url 'home' %}">Back to Dashboard</a>
+
+</body>
+</html>
